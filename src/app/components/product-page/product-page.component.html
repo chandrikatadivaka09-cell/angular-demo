@@ -1,0 +1,127 @@
+<div class="product-page">
+  <div class="container main-layout">
+    <!-- Left Sidebar Filter -->
+    <aside class="sidebar-filter desktop-only" *ngIf="!isHomePage">
+      <div class="filter-header">
+        <h3>FILTERS</h3>
+      </div>
+
+      <div class="sidebar-section">
+        <h4 class="section-title">SUB-CATEGORIES</h4>
+        <div class="filter-list">
+          <label *ngFor="let subCat of availableSubCategories" class="checkbox-item">
+            <input type="checkbox" [checked]="currentFilters.subCategories?.includes(subCat)"
+              (change)="toggleSubCategory(subCat)">
+            <span class="custom-check"></span>
+            {{ subCat }}
+          </label>
+        </div>
+        <div *ngIf="availableSubCategories.length === 0" class="empty-state">
+          Select a category to see more filters
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sidebar-section">
+        <h4 class="section-title">PRICE</h4>
+        <div class="price-inputs">
+          <input type="number" [(ngModel)]="currentFilters.minPrice" placeholder="Min" (change)="applyAllFilters()">
+          <span class="to">to</span>
+          <input type="number" [(ngModel)]="currentFilters.maxPrice" placeholder="Max" (change)="applyAllFilters()">
+        </div>
+        <div class="price-presets">
+          <button (click)="setPriceRange(0, 500)">Under ₹500</button>
+          <button (click)="setPriceRange(500, 1000)">₹500 - ₹1000</button>
+          <button (click)="setPriceRange(1000, 5000)">₹1000 - ₹5000</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sidebar-section">
+        <h4 class="section-title">RATINGS</h4>
+        <div class="rating-filters">
+          <label *ngFor="let r of [4, 3, 2, 1]" class="radio-item">
+            <input type="radio" name="rating-sb" [value]="r" [(ngModel)]="currentFilters.minRating"
+              (change)="applyAllFilters()">
+            <span class="custom-radio"></span>
+            {{ r }} <i class="ph-fill ph-star"></i> & Above
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="products-main" [class.full-width]="isHomePage" #scrollContainer>
+      <!-- Offers Section -->
+      <app-offers-section></app-offers-section>
+
+      <div class="results-header">
+        <div class="breadcrumb">
+          <span>Home</span> <i class="ph ph-caret-right"></i>
+          <span>Products</span> <i class="ph ph-caret-right"></i>
+          <span class="current" *ngIf="searchTerm">Search results for "{{ searchTerm }}"</span>
+        </div>
+
+        <div class="results-summary">
+          <div class="count-text">
+            1 - {{ filteredProducts.length }} over {{ products.length }} results
+          </div>
+          <div class="sort-options">
+            <span>Sort by:</span>
+            <select>
+              <option>Best Match</option>
+              <option>Price: Low to High</option>
+              <option>Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="products-grid">
+        <!-- Skeleton Loading State -->
+        <ng-container *ngIf="isLoading">
+          <app-skeleton-card *ngFor="let i of [1,2,3,4,5,6,7,8]"></app-skeleton-card>
+        </ng-container>
+
+        <!-- Product Cards -->
+        <ng-container *ngIf="!isLoading">
+          <div *ngFor="let product of filteredProducts" class="product-card" (click)="navigateToProduct(product.id)">
+            <div class="card-image-wrapper">
+              <img [src]="product.images[0]" alt="{{ product.name }}">
+            </div>
+
+            <div class="card-body">
+              <div class="price-row">
+                <span class="current-price">₹{{ product.price }}</span>
+                <span class="old-price" *ngIf="product.oldPrice">₹{{ product.oldPrice }}</span>
+              </div>
+              <h3 class="name">{{ product.name }}</h3>
+
+              <div class="card-footer">
+                <div class="rating-info">
+                  <span class="val">{{ product.rating.rate }}</span>
+                  <i class="ph-fill ph-star"></i>
+                  <span class="sold-count" *ngIf="product.soldCount">Sold {{ product.soldCount }}</span>
+                </div>
+                <button class="quick-add-btn" [class.active]="isInWishlist(product.id)"
+                  (click)="$event.stopPropagation(); toggleWishlist(product)">
+                  <i class="ph-bold" [ngClass]="isInWishlist(product.id) ? 'ph-fill ph-heart' : 'ph-heart'"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- No Results -->
+      <div *ngIf="filteredProducts.length === 0" class="no-results">
+        <i class="ph-bold ph-magnifying-glass"></i>
+        <p>No products found for your selection.</p>
+        <button class="btn btn-outline" (click)="clearFilters()">Clear all filters</button>
+      </div>
+    </main>
+  </div>
+</div>

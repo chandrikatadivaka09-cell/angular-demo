@@ -1,0 +1,31 @@
+<div class="carousel-container" (mouseenter)="stopAutoPlay()" (mouseleave)="startAutoPlay()">
+    <div class="carousel-track" [style.transform]="'translateX(' + (-currentSlide * 100) + '%)'">
+        <div *ngFor="let offer of offers" class="carousel-slide">
+            <div class="offer-card" [ngClass]="offer.type">
+                <div class="offer-content">
+                    <i [className]="offer.icon"></i>
+                    <div class="offer-text">
+                        <h3>{{ offer.title }}</h3>
+                        <p>{{ offer.subtitle }}</p>
+                    </div>
+                </div>
+                <button class="offer-btn">{{ offer.code }}</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <button class="nav-btn prev" (click)="prevSlide()">
+        <i class="ph ph-caret-left"></i>
+    </button>
+    <button class="nav-btn next" (click)="nextSlide()">
+        <i class="ph ph-caret-right"></i>
+    </button>
+
+    <!-- Dots -->
+    <div class="carousel-dots">
+        <span *ngFor="let offer of offers; let i = index" class="dot" [class.active]="currentSlide === i"
+            (click)="goToSlide(i)">
+        </span>
+    </div>
+</div>

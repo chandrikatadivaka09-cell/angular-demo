@@ -1,0 +1,41 @@
+<div class="login-container">
+  <div class="login-card">
+    <h2>Login</h2>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input id="email" type="email" class="form-control" formControlName="email" placeholder="Enter your email" />
+        <span class="error-message" *ngIf="loginForm.get('email')?.touched && getEmailError()">
+          {{ getEmailError() }}
+        </span>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input id="password" type="password" class="form-control" formControlName="password"
+          placeholder="Enter your password" />
+        <span class="error-message" *ngIf="loginForm.get('password')?.touched && getPasswordError()">
+          {{ getPasswordError() }}
+        </span>
+      </div>
+
+      <!-- Error Message -->
+      <div class="error-message general-error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="submit-btn" [disabled]="loginForm.invalid || isLoading">
+        {{ isLoading ? 'Logging in...' : 'Login' }}
+      </button>
+    </form>
+
+    <!-- Signup Link -->
+    <div class="signup-link">
+      Don't have an account? <a [routerLink]="['/signup']" [queryParams]="{ returnUrl: returnUrl }">Sign up</a>
+    </div>
+  </div>
+</div>

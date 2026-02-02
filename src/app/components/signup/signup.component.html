@@ -1,0 +1,94 @@
+<div class="signup-container">
+  <div class="signup-card">
+    <h2>Sign Up</h2>
+
+    <form [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+      <!-- Name Field -->
+      <div class="form-group">
+        <label for="name">Name</label>
+        <input id="name" type="text" class="form-control" formControlName="name" placeholder="Enter your name" />
+        <span class="error-message" *ngIf="signupForm.get('name')?.touched && getNameError()">
+          {{ getNameError() }}
+        </span>
+      </div>
+
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input id="email" type="email" class="form-control" formControlName="email" placeholder="Enter your email" />
+        <span class="error-message" *ngIf="signupForm.get('email')?.touched && getEmailError()">
+          {{ getEmailError() }}
+        </span>
+      </div>
+
+      <!-- Phone Number Field -->
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input id="phone" type="text" class="form-control" formControlName="phoneNumber"
+          placeholder="Enter 10-digit phone number" />
+        <span class="error-message" *ngIf="signupForm.get('phoneNumber')?.touched && getPhoneError()">
+          {{ getPhoneError() }}
+        </span>
+      </div>
+
+      <!-- Gender Field -->
+      <div class="form-group">
+        <label>Gender</label>
+        <div class="radio-group">
+          <div class="radio-option">
+            <input type="radio" id="male" value="Male" formControlName="gender" />
+            <label for="male">Male</label>
+          </div>
+          <div class="radio-option">
+            <input type="radio" id="female" value="Female" formControlName="gender" />
+            <label for="female">Female</label>
+          </div>
+        </div>
+        <span class="error-message"
+          *ngIf="signupForm.get('gender')?.touched && signupForm.get('gender')?.hasError('required')">
+          Gender is required
+        </span>
+      </div>
+
+      <!-- Interests Field -->
+      <div class="form-group">
+        <label>Interests</label>
+        <div class="checkbox-group">
+          <div class="checkbox-option" *ngFor="let interest of interests">
+            <input type="checkbox" [id]="'interest-' + interest" (change)="onInterestChange(interest, $event)" />
+            <label [for]="'interest-' + interest">{{ interest }}</label>
+          </div>
+        </div>
+        <span class="error-message"
+          *ngIf="signupForm.get('interests')?.touched && signupForm.get('interests')?.hasError('required')">
+          Please select at least one interest
+        </span>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input id="password" type="password" class="form-control" formControlName="password"
+          placeholder="Enter password" />
+        <span class="error-message" *ngIf="signupForm.get('password')?.touched && getPasswordError()">
+          {{ getPasswordError() }}
+        </span>
+      </div>
+
+      <!-- Error Message -->
+      <div class="error-message general-error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="submit-btn" [disabled]="signupForm.invalid || isLoading">
+        {{ isLoading ? 'Signing up...' : 'Sign Up' }}
+      </button>
+    </form>
+
+    <!-- Login Link -->
+    <div class="login-link">
+      Already have an account? <a [routerLink]="['/login']" [queryParams]="{ returnUrl: returnUrl }">Login</a>
+    </div>
+  </div>
+</div>

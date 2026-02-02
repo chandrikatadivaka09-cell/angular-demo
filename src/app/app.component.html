@@ -1,0 +1,11 @@
+<app-header *ngIf="showLayout"></app-header>
+
+<main class="main-content" [class.no-padding]="!showLayout">
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="footer" *ngIf="showLayout">
+  <div class="footer-content">
+    <p>&copy; 2026 E-Commerce Application. All rights reserved.</p>
+  </div>
+</footer>

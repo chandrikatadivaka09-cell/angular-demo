@@ -1,0 +1,74 @@
+<div class="filter-drawer-overlay" [class.open]="isOpen" (click)="closeModal()">
+  <div class="filter-drawer" (click)="$event.stopPropagation()" [class.open]="isOpen">
+    <div class="drawer-header">
+      <div class="header-left">
+        <h2>Filters</h2>
+        <span class="results-count" *ngIf="selectedCategories.length > 0">
+          {{ selectedCategories.length }} active
+        </span>
+      </div>
+      <button class="close-btn" (click)="closeModal()">
+        <i class="ph-bold ph-x"></i>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Categories -->
+      <div class="filter-section">
+        <h3 class="section-title">Categories</h3>
+        <div class="category-list">
+          <label *ngFor="let category of categories" class="category-item">
+            <input type="checkbox" (change)="onCategoryChange(category, $event)"
+              [checked]="selectedCategories.includes(category)" />
+            <span class="custom-checkbox"></span>
+            <span class="category-name">{{ category }}</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Price Range -->
+      <div class="filter-section">
+        <h3 class="section-title">Price Range</h3>
+        <div class="price-inputs">
+          <div class="input-wrapper">
+            <span class="prefix">₹</span>
+            <input type="number" [(ngModel)]="minPrice" placeholder="Min" class="price-field" />
+          </div>
+          <span class="to-separator">to</span>
+          <div class="input-wrapper">
+            <span class="prefix">₹</span>
+            <input type="number" [(ngModel)]="maxPrice" placeholder="Max" class="price-field" />
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Rating Filter -->
+      <div class="filter-section">
+        <h3 class="section-title">Customer Ratings</h3>
+        <div class="rating-options">
+          <label class="rating-item" *ngFor="let r of [4, 3, 2, 1]">
+            <input type="radio" name="rating" [value]="r" [(ngModel)]="minRating" />
+            <span class="radio-circle"></span>
+            <span class="rating-text">
+              {{ r }} <i class="ph-fill ph-star"></i> & Above
+            </span>
+          </label>
+          <label class="rating-item">
+            <input type="radio" name="rating" [value]="0" [(ngModel)]="minRating" />
+            <span class="radio-circle"></span>
+            <span class="rating-text">All Ratings</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <button class="btn-clear" (click)="reset()">CLEAR ALL</button>
+      <button class="btn-apply" (click)="apply()">APPLY</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,113 @@
+<div class="cart-container">
+  <div class="container">
+    <h1 class="cart-title">
+      <i class="ph-bold ph-shopping-cart"></i>
+      <span>Shopping Cart</span>
+    </h1>
+
+    <div *ngIf="cartItems.length > 0; else emptyCart" class="cart-layout">
+      <!-- Left Column: Items -->
+      <div class="cart-items-wrapper">
+        <div class="cart-item" *ngFor="let item of cartItems">
+          <div class="item-img-wrapper">
+            <img [src]="item.product.images[0]" [alt]="item.product.name" class="item-img" />
+          </div>
+
+          <div class="item-details">
+            <a [routerLink]="['/product', item.product.id]" class="item-name">{{ item.product.name }}</a>
+            <span class="item-category">{{ item.product.subtitle }}</span>
+
+            <div class="item-meta">
+              <div class="meta-group">
+                <label>Size</label>
+                <div class="size-badge">{{ item.selectedSize }}</div>
+              </div>
+
+              <div class="meta-group">
+                <label>Quantity</label>
+                <div class="qty-control">
+                  <button class="qty-btn"
+                    (click)="updateQuantity(item.product.id, item.selectedSize, item.quantity - 1)">
+                    <i class="ph-bold ph-minus"></i>
+                  </button>
+                  <span class="qty-val">{{ item.quantity }}</span>
+                  <button class="qty-btn"
+                    (click)="updateQuantity(item.product.id, item.selectedSize, item.quantity + 1)">
+                    <i class="ph-bold ph-plus"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button class="remove-action" (click)="removeItem(item.product.id, item.selectedSize)">
+              <i class="ph-bold ph-trash"></i>
+              <span>Remove</span>
+            </button>
+          </div>
+
+          <div class="item-pricing">
+            <div class="item-price">₹{{ item.product.price * item.quantity }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Summary -->
+      <div class="cart-sidebar">
+        <div class="summary-card" *ngIf="cartSummary">
+          <h2 class="summary-title">Order Summary</h2>
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span>₹{{ cartSummary.subtotal.toFixed(0) }}</span>
+          </div>
+
+          <div class="summary-row">
+            <span>Shipping</span>
+            <span class="text-success">FREE</span>
+          </div>
+
+          <div class="summary-row">
+            <span>Tax Estimate</span>
+            <span>₹{{ cartSummary.tax.toFixed(0) }}</span>
+          </div>
+
+          <div class="summary-row total">
+            <span>Total</span>
+            <span>₹{{ cartSummary.total.toFixed(0) }}</span>
+          </div>
+
+          <button class="checkout-btn" (click)="proceedToCheckout()">
+            <span>Proceed to Checkout</span>
+            <i class="ph-bold ph-arrow-right"></i>
+          </button>
+        </div>
+
+        <div class="cart-utilities">
+          <button class="util-btn" routerLink="/products">
+            <i class="ph-bold ph-arrow-left"></i>
+            <span>Back to Shop</span>
+          </button>
+          <button class="util-btn danger" (click)="clearCart()">
+            <i class="ph-bold ph-trash-simple"></i>
+            <span>Clear</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State Template -->
+    <ng-template #emptyCart>
+      <div class="empty-cart-state">
+        <div class="empty-icon-circle">
+          <i class="ph-bold ph-shopping-bag-open"></i>
+        </div>
+        <h2>Your cart is empty!</h2>
+        <p>Looks like you haven't added anything to your cart yet.</p>
+        <a routerLink="/products" class="shop-now-btn">
+          <i class="ph-bold ph-storefront"></i>
+          <span>Shop Now</span>
+        </a>
+      </div>
+    </ng-template>
+  </div>
+</div>

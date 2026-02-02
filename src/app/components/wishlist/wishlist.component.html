@@ -1,0 +1,54 @@
+<div class="wishlist-page">
+    <div class="container">
+        <div class="wishlist-header">
+            <h1>My Wishlist</h1>
+            <p *ngIf="(wishlistItems$ | async)?.length as count">{{ count }} Items</p>
+        </div>
+
+        <div class="wishlist-container" *ngIf="wishlistItems$ | async as items; else loading">
+            <div class="wishlist-grid" *ngIf="items.length > 0; else emptyWishlist">
+                <div *ngFor="let product of items" class="wishlist-card">
+                    <div class="card-image-wrapper">
+                        <button class="remove-btn" (click)="removeFromWishlist(product)" title="Remove from wishlist">
+                            <i class="ph ph-x"></i>
+                        </button>
+                        <a [routerLink]="['/product', product.id]">
+                            <img [src]="product.images[0]" alt="{{ product.name }}">
+                        </a>
+                    </div>
+
+                    <div class="card-body">
+                        <h3 class="name">{{ product.name }}</h3>
+                        <div class="price-row">
+                            <span class="current-price">₹{{ product.price }}</span>
+                            <span class="old-price" *ngIf="product.oldPrice">₹{{ product.oldPrice }}</span>
+                        </div>
+
+                        <div class="card-actions">
+                            <button class="move-to-cart-btn" (click)="moveToCart(product)">
+                                MOVE TO CART
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <ng-template #emptyWishlist>
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="ph ph-heart-break"></i>
+                    </div>
+                    <h2>Your wishlist is empty</h2>
+                    <p>Add items that you like to your wishlist. They will be waiting for you here.</p>
+                    <button class="btn btn-primary" routerLink="/products">CONTINUE SHOPPING</button>
+                </div>
+            </ng-template>
+        </div>
+
+        <ng-template #loading>
+            <div class="loading-state">
+                <p>Loading your favorites...</p>
+            </div>
+        </ng-template>
+    </div>
+</div>

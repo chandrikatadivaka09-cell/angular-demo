@@ -1,0 +1,10 @@
+<div class="quantity-container">
+  <button class="qty-btn" (click)="decrement()" [disabled]="quantity <= min">
+    <i class="ph-bold ph-minus"></i>
+  </button>
+  <input type="number" class="qty-input" [(ngModel)]="quantity" (change)="onInputChange(quantity)" [min]="min"
+    [max]="max" />
+  <button class="qty-btn" (click)="increment()" [disabled]="quantity >= max">
+    <i class="ph-bold ph-plus"></i>
+  </button>
+</div>

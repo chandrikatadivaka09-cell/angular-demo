@@ -1,0 +1,70 @@
+<div class="product-details" *ngIf="product; else notFound">
+  <button class="back-btn" (click)="goBack()">← Back</button>
+
+  <div class="product-container">
+    <!-- Product Image -->
+    <div class="product-image-section">
+      <img [src]="product.images[0]" [alt]="product.name" class="main-image" />
+    </div>
+
+    <!-- Product Info -->
+    <div class="product-info-section">
+      <h1 class="product-name">{{ product.name }}</h1>
+      <p class="product-subtitle">{{ product.subtitle }}</p>
+      <p class="product-description">{{ product.description }}</p>
+
+      <div class="price-section">
+        <span class="price">${{ product.price }}</span>
+      </div>
+
+      <!-- Size Selection -->
+      <div class="size-selection">
+        <h3>Select Size</h3>
+        <div class="size-buttons">
+          <button 
+            *ngFor="let sizeInfo of product.availableSizes"
+            class="size-btn"
+            [class.available]="sizeInfo.available"
+            [class.unavailable]="!sizeInfo.available"
+            [class.selected]="selectedSize === sizeInfo.size"
+            (click)="isSizeAvailable(sizeInfo.size) && selectSize(sizeInfo.size)"
+            [disabled]="!sizeInfo.available"
+          >
+            {{ sizeInfo.size }}
+            <span *ngIf="!sizeInfo.available" class="unavailable-mark">❌</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quantity Selection -->
+      <div class="quantity-section">
+        <h3>Quantity</h3>
+        <app-quantity 
+          [quantity]="quantity"
+          (quantityChange)="onQuantityChange($event)"
+        ></app-quantity>
+      </div>
+
+      <!-- Add to Cart Button -->
+      <button class="add-to-cart-btn" (click)="addToCart()">
+        Add to Cart
+      </button>
+
+      <div *ngIf="addedToCart" class="success-message">
+        ✓ Added to cart successfully!
+      </div>
+
+      <!-- Missing Selection Warning -->
+      <div *ngIf="!selectedSize" class="warning-message">
+        Please select a size before adding to cart
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #notFound>
+  <div class="not-found">
+    <p>Product not found</p>
+    <button (click)="goBack()">Back to Products</button>
+  </div>
+</ng-template>

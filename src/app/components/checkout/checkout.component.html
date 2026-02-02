@@ -1,0 +1,132 @@
+<div class="checkout-container">
+    <div class="container">
+        <div *ngIf="!orderPlaced">
+            <h1 class="page-title">
+                <i class="ph-bold ph-credit-card"></i>
+                <span>Checkout</span>
+            </h1>
+
+            <div class="checkout-layout">
+                <!-- Left Column: Forms -->
+                <div class="checkout-main">
+                    <form [formGroup]="checkoutForm" (ngSubmit)="placeOrder()">
+                        <!-- Delivery Details -->
+                        <div class="checkout-section">
+                            <h2 class="section-title">
+                                <i class="ph-bold ph-map-pin"></i>
+                                <span>Delivery Details</span>
+                            </h2>
+
+                            <div class="form-group">
+                                <label for="address">Full Address</label>
+                                <textarea id="address" formControlName="address" class="form-control"
+                                    placeholder="Enter your complete delivery address" rows="3"></textarea>
+                                <span class="error-msg"
+                                    *ngIf="checkoutForm.get('address')?.touched && checkoutForm.get('address')?.hasError('required')">
+                                    Address is required
+                                </span>
+                                <span class="error-msg"
+                                    *ngIf="checkoutForm.get('address')?.touched && checkoutForm.get('address')?.hasError('minlength')">
+                                    Address must be at least 10 characters
+                                </span>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="pincode">Pincode</label>
+                                    <input type="text" id="pincode" formControlName="pincode" class="form-control"
+                                        placeholder="6-digit pincode" />
+                                    <span class="error-msg"
+                                        *ngIf="checkoutForm.get('pincode')?.touched && checkoutForm.get('pincode')?.invalid">
+                                        Enter a valid 6-digit pincode
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="instructions">Delivery Instructions (Optional)</label>
+                                <input type="text" id="instructions" formControlName="instructions" class="form-control"
+                                    placeholder="e.g. Leave at the front gate" />
+                            </div>
+                        </div>
+
+                        <!-- Payment (Mock) -->
+                        <div class="checkout-section">
+                            <h2 class="section-title">
+                                <i class="ph-bold ph-wallet"></i>
+                                <span>Payment Mode</span>
+                            </h2>
+                            <div class="payment-options">
+                                <label class="payment-option active">
+                                    <input type="radio" checked disabled>
+                                    <div class="payment-info">
+                                        <i class="ph-bold ph-money"></i>
+                                        <span>Cash on Delivery</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="checkout-actions">
+                            <button type="button" class="btn-back" (click)="goBack()">
+                                <i class="ph-bold ph-arrow-left"></i>
+                                <span>Back to Cart</span>
+                            </button>
+                            <button type="submit" class="btn-place-order">
+                                <span>Place Order</span>
+                                <i class="ph-bold ph-check"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right Column: Order Summary -->
+                <div class="checkout-sidebar">
+                    <div class="summary-card" *ngIf="cartSummary">
+                        <h2 class="sidebar-title">Order Summary</h2>
+
+                        <div class="summary-items">
+                            <div *ngFor="let item of cartItems" class="summary-item">
+                                <img [src]="item.product.images[0]" [alt]="item.product.name">
+                                <div class="item-info">
+                                    <p class="name">{{ item.product.name }}</p>
+                                    <p class="meta">Size: {{ item.selectedSize }} | Qty: {{ item.quantity }}</p>
+                                    <p class="price">₹{{ item.product.price * item.quantity }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="price-breakdown">
+                            <div class="row">
+                                <span>Subtotal</span>
+                                <span>₹{{ cartSummary.subtotal.toFixed(0) }}</span>
+                            </div>
+                            <div class="row">
+                                <span>Tax</span>
+                                <span>₹{{ cartSummary.tax.toFixed(0) }}</span>
+                            </div>
+                            <div class="row">
+                                <span>Shipping</span>
+                                <span class="text-success">FREE</span>
+                            </div>
+                            <div class="row total">
+                                <span>Total Amount</span>
+                                <span>₹{{ cartSummary.total.toFixed(0) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Success Message -->
+        <div *ngIf="orderPlaced" class="order-success-landing">
+            <div class="success-illustration">
+                <i class="ph-bold ph-shooting-star"></i>
+            </div>
+            <h2>Hooray! Order Placed.</h2>
+            <p>Your order has been confirmed successfully. Redirecting you to shop more...</p>
+            <button class="btn-primary" routerLink="/products">Shop More</button>
+        </div>
+    </div>
+</div>

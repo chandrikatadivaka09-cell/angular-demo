@@ -1,0 +1,240 @@
+<div class="profile-container container" *ngIf="currentUser">
+  <!-- Layout Header -->
+  <div class="account-header">
+    <h1>Account</h1>
+    <p class="user-welcome">{{ currentUser.name }}</p>
+  </div>
+
+  <div class="profile-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="profile-sidebar">
+      <nav>
+        <div class="nav-group">
+          <button [class.active]="activeSection === 'overview'" (click)="setActiveSection('overview')">
+            Overview
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="group-label">ORDERS</div>
+          <button [class.active]="activeSection === 'orders'" (click)="setActiveSection('orders')">
+            Orders & Returns
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="group-label">ACCOUNT</div>
+          <button [class.active]="activeSection === 'profile'" (click)="setActiveSection('profile')">
+            Profile Details
+          </button>
+          <button [class.active]="activeSection === 'addresses'" (click)="setActiveSection('addresses')">
+            Saved Addresses
+          </button>
+        </div>
+
+        <div class="nav-group border-top">
+          <button class="logout-btn" (click)="logout()">Logout</button>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Content Area -->
+    <main class="profile-content">
+      <!-- Overview Section -->
+      <section *ngIf="activeSection === 'overview'" class="section-fade">
+        <div class="overview-grid">
+          <div class="info-box">
+            <div class="box-icon"><i class="ph ph-user"></i></div>
+            <div class="box-details">
+              <h4>Profile Details</h4>
+              <p>{{ currentUser.name }}</p>
+              <p>{{ currentUser.email | mask:'email' }}</p>
+              <button class="link-btn" (click)="setActiveSection('profile')">Edit Profile</button>
+            </div>
+          </div>
+          <div class="info-box">
+            <div class="box-icon"><i class="ph ph-package"></i></div>
+            <div class="box-details">
+              <h4>Recent Orders</h4>
+              <p>{{ orders.length }} Orders found</p>
+              <button class="link-btn" (click)="setActiveSection('orders')">View Orders</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Orders Section -->
+      <section *ngIf="activeSection === 'orders'" class="section-fade">
+        <h3 class="section-title">My Orders</h3>
+        <div class="order-list">
+          <div class="order-card" *ngFor="let order of orders">
+            <div class="order-header">
+              <span class="status-badge" [class.delivered]="order.status === 'Delivered'">{{ order.status }}</span>
+              <span class="order-date">{{ order.date }}</span>
+            </div>
+            <div class="order-body">
+              <p class="order-id">Order ID: {{ order.id }}</p>
+              <p class="order-items">{{ order.items.join(', ') }}</p>
+            </div>
+            <div class="order-footer">
+              <span class="total">Total: ₹{{ order.total }}</span>
+              <button class="details-link">View Details</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Profile Details Section -->
+      <section *ngIf="activeSection === 'profile'" class="section-fade">
+        <div class="section-header">
+          <h3 class="section-title">Profile Details</h3>
+          <button class="edit-toggle" (click)="toggleEdit()">
+            {{ isEditing ? 'Cancel' : 'Edit' }}
+          </button>
+        </div>
+
+        <div class="profile-details-card">
+          <!-- Display Mode -->
+          <div *ngIf="!isEditing" class="details-display">
+            <div class="detail-row">
+              <span class="label">Full Name</span>
+              <span class="val">{{ currentUser.name }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Email ID</span>
+              <span class="val">{{ currentUser.email | mask:'email' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Mobile Number</span>
+              <span class="val">{{ currentUser.phoneNumber | mask:'phone' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Gender</span>
+              <span class="val">{{ currentUser.gender || 'Not specified' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Interests</span>
+              <div class="tag-group">
+                <span class="tag" *ngFor="let interest of currentUser.interests">{{ interest }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit Mode -->
+          <form *ngIf="isEditing" [formGroup]="profileForm" class="edit-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" formControlName="name" placeholder="Enter name">
+              </div>
+              <div class="form-group">
+                <label>Mobile Number</label>
+                <input type="text" formControlName="phoneNumber" placeholder="10 digit mobile number">
+              </div>
+              <div class="form-group full">
+                <label>Gender</label>
+                <div class="gender-options">
+                  <label class="radio-label">
+                    <div class="radio-buttons">
+                      <span>Male</span>
+                      <input type="radio" value="Male" formControlName="gender">
+                    </div>
+                  </label>
+                  <label class="radio-label">
+                    <div class="radio-buttons">
+                      <span>Female</span>
+                      <input type="radio" value="Female" formControlName="gender">
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <button class="save-profile-btn" (click)="saveProfile()" [disabled]="profileForm.invalid || isLoading">
+              {{ isLoading ? 'Saving...' : 'Save Changes' }}
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Addresses Section -->
+      <section *ngIf="activeSection === 'addresses'" class="section-fade">
+        <div class="section-header">
+          <h3 class="section-title">Saved Addresses</h3>
+          <button class="add-address-btn" (click)="openAddressForm()">+ Add New Address</button>
+        </div>
+
+        <!-- Address Grid -->
+        <div class="address-grid" *ngIf="!showAddressForm">
+          <div class="address-card" *ngFor="let addr of addresses" [class.default]="addr.isDefault">
+            <div class="addr-type">{{ addr.type }} <span *ngIf="addr.isDefault" class="default-chip">DEFAULT</span>
+            </div>
+            <div class="addr-name">{{ addr.name }}</div>
+            <div class="addr-text">{{ addr.address }}, {{ addr.city }} - {{ addr.pincode }}</div>
+            <div class="addr-mobile">Mobile: {{ addr.mobile }}</div>
+            <div class="addr-actions">
+              <button class="action-btn" (click)="openAddressForm(addr)">Edit</button>
+              <button class="action-btn" (click)="deleteAddress(addr.id)">Remove</button>
+              <button class="action-btn" *ngIf="!addr.isDefault" (click)="setAsDefault(addr.id)">Set as Default</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Address Form -->
+        <div class="address-form-container" *ngIf="showAddressForm">
+          <div class="form-header">
+            <h4>{{ editingAddressId ? 'Edit Address' : 'Add New Address' }}</h4>
+            <button class="close-btn" (click)="closeAddressForm()"><i class="ph ph-x"></i></button>
+          </div>
+          <form [formGroup]="addressForm" (ngSubmit)="saveAddress()" class="modern-form">
+            <div class="form-grid">
+              <div class="form-group full">
+                <label>Address Type</label>
+                <div class="type-options">
+                  <label class="radio-chip">
+                    <input type="radio" formControlName="type" value="Home">
+                    <span>Home</span>
+                  </label>
+                  <label class="radio-chip">
+                    <input type="radio" formControlName="type" value="Work">
+                    <span>Work</span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Name</label>
+                <input type="text" formControlName="name" placeholder="Contact Name">
+              </div>
+              <div class="form-group">
+                <label>Mobile Number</label>
+                <input type="text" formControlName="mobile" placeholder="10-digit number">
+              </div>
+              <div class="form-group full">
+                <label>Address (House No, Building, Street, Area)</label>
+                <input type="text" formControlName="address" placeholder="Residential Address">
+              </div>
+              <div class="form-group">
+                <label>City / District</label>
+                <input type="text" formControlName="city" placeholder="City">
+              </div>
+              <div class="form-group">
+                <label>Pincode</label>
+                <input type="text" formControlName="pincode" placeholder="6-digit pincode">
+              </div>
+              <div class="form-group full">
+                <label class="checkbox-item">
+                  <input type="checkbox" formControlName="isDefault">
+                  <span class="custom-check"></span>
+                  Make this default address
+                </label>
+              </div>
+            </div>
+            <div class="form-footer">
+              <button type="button" class="cancel-btn" (click)="closeAddressForm()">Cancel</button>
+              <button type="submit" class="save-btn" [disabled]="addressForm.invalid">Save Address</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>

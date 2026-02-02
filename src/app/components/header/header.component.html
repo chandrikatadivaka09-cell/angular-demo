@@ -1,0 +1,136 @@
+<header class="header">
+  <!-- Top Row: Logo, Search, User Actions -->
+  <div class="header-main">
+    <div class="container header-grid">
+      <div class="logo">
+        <a routerLink="/products" style="display: block; gap: 4px;">
+          <img src="../../../assets/images/logo.svg" alt="ComfyPlace Logo" width="30px">
+        </a>
+        <div class="logo-text">ComfyPlace</div>
+      </div>
+
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <input type="text" placeholder="I'm searching for..." [(ngModel)]="searchTerm" (keyup.enter)="onSearch()">
+          <button class="search-btn" (click)="onSearch()">
+            <i class="ph-bold ph-magnifying-glass"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Theme Toggle -->
+      <div class="action-items">
+        <!-- Auth / Profile -->
+        <a routerLink="/wishlist" class="action-item">
+          <i class="ph-bold ph-heart"></i>
+        </a>
+        <ng-template #notAuth>
+          <div class="action-item">
+            <a routerLink="/login" class="profile-summary">
+              <div class="avatar">
+                <i class="ph-bold ph-user"></i>
+              </div>
+              <div class="summary-text desktop-only">
+                <span class="label">Sign in</span>
+                <!-- <span class="val">Account</span> -->
+              </div>
+            </a>
+          </div>
+        </ng-template>
+
+        <div class="action-item notification-wrapper" (click)="toggleNotifications()">
+          <div class="icon-with-badge">
+            <i class="ph-bold ph-bell"></i>
+            <span class="badge" *ngIf="(unreadCount$ | async) as count">{{ count }}</span>
+          </div>
+          <!-- <span class="desktop-only label">Notifications</span> -->
+
+          <!-- Notification Dropdown -->
+          <div class="notification-dropdown" *ngIf="isNotificationsOpen" (click)="$event.stopPropagation()">
+            <div class="dropdown-header">
+              <h3>Notifications</h3>
+              <div class="header-actions-links">
+                <button (click)="markAllAsRead()">Mark all</button>
+                <button (click)="clearNotifications()">Clear all</button>
+              </div>
+            </div>
+
+            <div class="notifications-list" *ngIf="(notifications$ | async) as notes; else noNotes">
+              <div *ngFor="let note of notes" class="notification-item" [class.unread]="!note.isRead"
+                (click)="markAsRead(note.id)">
+                <div class="note-icon" [ngClass]="note.type">
+                  <i class="ph-bold" [ngClass]="{
+                    'ph-info': note.type === 'info',
+                    'ph-check-circle': note.type === 'success',
+                    'ph-warning': note.type === 'warning',
+                    'ph-warning-circle': note.type === 'error'
+                  }"></i>
+                </div>
+                <div class="note-content">
+                  <h4 class="note-title">{{ note.title }}</h4>
+                  <p class="note-msg">{{ note.message }}</p>
+                  <span class="note-time">{{ note.timestamp | date:'shortTime' }}</span>
+                </div>
+                <button class="delete-note" (click)="deleteNotification(note.id, $event)">
+                  <i class="ph ph-x"></i>
+                </button>
+              </div>
+              <div *ngIf="notes.length === 0" class="empty-notifications">
+                <i class="ph-bold ph-bell-slash"></i>
+                <p>No notifications yet</p>
+              </div>
+            </div>
+            <ng-template #noNotes>
+              <div class="empty-notifications">
+                <i class="ph-bold ph-bell-slash"></i>
+                <p>No notifications yet</p>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+
+        <div class="action-item">
+          <a routerLink="/cart" class="cart-link">
+            <div class="cart-icon-wrapper">
+              <i class="ph-bold ph-shopping-cart"></i>
+              <span class="badge" *ngIf="(cartCount$ | async) as count">{{ count }}</span>
+            </div>
+            <!-- <span class="desktop-only label">Cart</span> -->
+          </a>
+        </div>
+        <div class="action-item" *ngIf="isAuthenticated$ | async as isAuth; else notAuth">
+          <a routerLink="/profile" class="profile-summary">
+            <div class="avatar">
+              <i class="ph-fill ph-user-circle"></i>
+            </div>
+            <div class="summary-text desktop-only">
+              <span class="label">Hello, {{ user?.name }}</span>
+              <button class="logout-link-btn" (click)="$event.preventDefault(); logout()">Logout</button>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Row: Navigation -->
+  <nav class="header-nav">
+    <div class="container nav-content">
+      <!-- <div class="category-trigger">
+        <i class="ph-bold ph-list"></i>
+        <span>Ready to ship</span>
+      </div> -->
+      <div class="nav-links">
+        <a routerLink="/products" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
+        <a *ngFor="let cat of categories" [routerLink]="['/products']" [queryParams]="{category: cat}"
+          routerLinkActive="active">
+          {{ cat }}
+        </a>
+      </div>
+      <!-- <div class="nav-extra desktop-only">
+        <span>Personal Protective</span>
+        <span>Trade Show</span>
+      </div> -->
+    </div>
+  </nav>
+</header>
