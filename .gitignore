@@ -85,3 +85,5 @@ Thumbs.db
 # dist
 dist/
 out-tsc/
+# Angular cache and build files
+.angular/
